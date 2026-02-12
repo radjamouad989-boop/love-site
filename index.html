@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Gift ❤️</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:radial-gradient(circle at top,#1a001a,black);
+color:white;
+text-align:center;
+overflow:hidden;
+}
+
+.section{
+display:none;
+height:100vh;
+padding-top:80px;
+opacity:0;
+transition:opacity 1s ease;
+}
+
+.active{
+display:block;
+opacity:1;
+}
+
+button{
+padding:12px 25px;
+font-size:16px;
+border:none;
+border-radius:25px;
+background:linear-gradient(45deg,#ff0040,#ff4d6d);
+color:white;
+cursor:pointer;
+margin-top:20px;
+box-shadow:0 0 15px #ff4d6d;
+}
+
+input{
+padding:10px;
+border-radius:20px;
+border:none;
+text-align:center;
+}
+
+img{
+width:250px;
+border-radius:20px;
+margin-top:20px;
+box-shadow:0 0 25px #ff4d6d;
+}
+
+.star{
+position:fixed;
+width:2px;
+height:2px;
+background:white;
+animation:twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle{
+from{opacity:0.3;}
+to{opacity:1;}
+}
+
+.heart{
+position:fixed;
+color:#ff4d6d;
+animation:fall linear infinite;
+}
+
+@keyframes fall{
+0%{transform:translateY(-10px);}
+100%{transform:translateY(100vh);}
+}
+
+.glow {
+color:#ff4d6d;
+text-shadow:0 0 8px #ff4d6d, 0 0 15px #ff6699;
+}
+</style>
+</head>
+
+<body>
+
+<!-- صفحة كلمة السر -->
+<div class="section active" id="login">
+<h1>🔐 A special surprise awaits</h1>
+<p>Enter the secret code to unlock 💫</p>
+<input type="password" id="pass">
+<br>
+<button onclick="checkPass()">Enter</button>
+<p id="error" style="color:red;"></p>
+</div>
+
+<!-- الصفحات -->
+<div class="section" id="page1">
+<h1>Welcome Anfalos 💫</h1>
+<p>Something special I prepared… just for you 😌</p>
+<button onclick="nextPage(2)">Next</button>
+</div>
+
+<div class="section" id="page2">
+<h1>Countdown to Valentine’s Day ⏳</h1>
+<p id="countdown"></p>
+<button onclick="nextPage(3)">Next ❤️</button>
+</div>
+
+<div class="section" id="page3">
+<h1>First Impression ✨</h1>
+<p>Her smile that feels honest and calming.</p>
+<button onclick="nextPage(4)">Next</button>
+</div>
+
+<div class="section" id="page4">
+<h1>Why You? 💎</h1>
+<p>
+Naturally kind<br>
+Quietly strong<br>
+Effortlessly charming<br>
+Soft but resilient
+</p>
+<button onclick="nextPage(5)">Next</button>
+</div>
+
+<div class="section" id="page5">
+<h1>Since we met 💖</h1>
+<p id="sinceCounter"></p>
+<button onclick="nextPage(6)">Next</button>
+</div>
+
+<div class="section" id="page6">
+<h1>Love Counter ❤️</h1>
+<p id="loveCounter"></p>
+<button onclick="nextPage(7)">The Final Touch</button>
+</div>
+
+<div class="section" id="page7">
+<h1 class="glow" style="font-size:45px;">Anfalos 💫</h1>
+<p id="finalMessage"></p>
+<button onclick="moreHearts()">Let Time Answer</button>
+<br>
+<button onclick="location.reload()">Restart</button>
+</div>
+
+<script>
+
+/* كلمة السر */
+function checkPass(){
+let password=document.getElementById("pass").value;
+if(password==="Nov2211"){
+document.getElementById("login").classList.remove("active");
+document.getElementById("page1").classList.add("active");
+}else{
+document.getElementById("error").innerHTML="Wrong code 😅";
+}
+}
+
+/* تنقل بين الصفحات */
+function nextPage(page){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById('page'+page).classList.add('active');
+if(page===7){typeEffect();}
+}
+
+/* عد تنازلي */
+let valentine=new Date("Feb 14, 2026 00:00:00").getTime();
+setInterval(function(){
+let now=new Date().getTime();
+let distance=valentine-now;
+let days=Math.floor(distance/(1000*60*60*24));
+let hours=Math.floor((distance%(1000*60*60*24))/(1000*60*60));
+document.getElementById("countdown").innerHTML=
+days+" days & "+hours+" hours ❤️";
+},1000);
+
+/* عداد من يوم التعارف */
+let startDate=new Date("Oct 01, 2025 00:00:00").getTime();
+setInterval(function(){
+let now=new Date().getTime();
+let diff=now-startDate;
+let days=Math.floor(diff/(1000*60*60*24));
+document.getElementById("sinceCounter").innerHTML=
+"Since we met: "+days+" days 💫";
+},1000);
+
+/* عداد حب */
+let seconds=0;
+setInterval(function(){
+seconds++;
+document.getElementById("loveCounter").innerHTML=
+"Feeling this way for "+seconds+" seconds ❤️";
+},1000);
+
+/* كتابة حرف حرف */
+let text="Some people enter your life gently… and somehow change the atmosphere of everything.";
+let i=0;
+function typeEffect(){
+if(i<text.length){
+document.getElementById("finalMessage").innerHTML+=text.charAt(i);
+i++;
+setTimeout(typeEffect,50);
+}
+}
+
+/* نجوم */
+for(let s=0;s<80;s++){
+let star=document.createElement("div");
+star.className="star";
+star.style.left=Math.random()*100+"vw";
+star.style.top=Math.random()*100+"vh";
+star.style.animationDuration=(Math.random()*3+1)+"s";
+document.body.appendChild(star);
+}
+
+/* قلوب تمطر */
+setInterval(function(){
+let heart=document.createElement("div");
+heart.className="heart";
+heart.innerHTML="❤️";
+heart.style.left=Math.random()*100+"vw";
+heart.style.animationDuration=(Math.random()*3+2)+"s";
+document.body.appendChild(heart);
+setTimeout(()=>{heart.remove();},5000);
+},400);
+
+function moreHearts(){
+for(let i=0;i<20;i++){
+let heart=document.createElement("div");
+heart.className="heart";
+heart.innerHTML="❤️";
+heart.style.left=Math.random()*100+"vw";
+heart.style.animationDuration="3s";
+document.body.appendChild(heart);
+setTimeout(()=>{heart.remove();},5000);
+}
+}
+
+</script>
+
+</body>
+</html>
+
