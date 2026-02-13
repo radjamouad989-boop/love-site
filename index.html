@@ -3,243 +3,101 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Secret Gift ❤️</title>
-
+<title>Love-Site v10</title>
 <style>
-body{
-margin:0;
-font-family:Arial, sans-serif;
-background:radial-gradient(circle at top,#1a001a,black);
-color:white;
-text-align:center;
-overflow:hidden;
-}
-
-.section{
-display:none;
-height:100vh;
-padding-top:80px;
-opacity:0;
-transition:opacity 1s ease;
-}
-
-.active{
-display:block;
-opacity:1;
-}
-
-button{
-padding:12px 25px;
-font-size:16px;
-border:none;
-border-radius:25px;
-background:linear-gradient(45deg,#ff0040,#ff4d6d);
-color:white;
-cursor:pointer;
-margin-top:20px;
-box-shadow:0 0 15px #ff4d6d;
-}
-
-input{
-padding:10px;
-border-radius:20px;
-border:none;
-text-align:center;
-}
-
-img{
-width:250px;
-border-radius:20px;
-margin-top:20px;
-box-shadow:0 0 25px #ff4d6d;
-}
-
-.star{
-position:fixed;
-width:2px;
-height:2px;
-background:white;
-animation:twinkle 2s infinite alternate;
-}
-
-@keyframes twinkle{
-from{opacity:0.3;}
-to{opacity:1;}
-}
-
-.heart{
-position:fixed;
-color:#ff4d6d;
-animation:fall linear infinite;
-}
-
-@keyframes fall{
-0%{transform:translateY(-10px);}
-100%{transform:translateY(100vh);}
-}
-
-.glow {
-color:#ff4d6d;
-text-shadow:0 0 8px #ff4d6d, 0 0 15px #ff6699;
-}
+body {margin:0;font-family:sans-serif;background:#111;color:#fff;overflow-x:hidden;}
+.section {display:none;padding:50px;text-align:center;min-height:100vh;transition:0.5s;}
+.active {display:block;}
+button {padding:10px 20px;margin:10px;cursor:pointer;border:none;border-radius:8px;background:#ff4c4c;color:#fff;font-weight:bold;}
+.correct {background:#4caf50;}
+.wrong {background:#f44336;}
+.hearts{position:absolute;top:0;left:50%;transform:translateX(-50%);pointer-events:none;}
+.heart{position:absolute;font-size:24px;animation:float 4s linear infinite;opacity:0.8;}
+@keyframes float{0%{transform:translateY(0);}100%{transform:translateY(-600px);opacity:0;}}
+.dark{background:#111;color:#fff;}
+.light{background:#fefefe;color:#111;}
+.toggle{position:fixed;top:10px;right:10px;padding:8px 12px;cursor:pointer;background:#444;color:#fff;border-radius:5px;}
+#musicControl{position:fixed;top:10px;left:10px;padding:8px 12px;cursor:pointer;background:#444;color:#fff;border-radius:5px;}
+.next-btn{display:none;}
+.message{margin-top:20px;font-size:1.2em;opacity:0;transition:0.5s;}
+.message.show{opacity:1;}
 </style>
 </head>
+<body class="dark">
 
-<body>
-
-<!-- صفحة كلمة السر -->
-<div class="section active" id="login">
-<h1>🔐 A special surprise awaits</h1>
-<p>Enter the secret code to unlock 💫</p>
-<input type="password" id="pass">
-<br>
-<button onclick="checkPass()">Enter</button>
-<p id="error" style="color:red;"></p>
-</div>
+<button class="toggle" onclick="toggleTheme()">Toggle Light/Dark</button>
+<button id="musicControl" onclick="toggleMusic()">Play Music</button>
+<audio id="bgMusic" loop src="music/page1.mp3"></audio>
+<div class="hearts" id="heartsContainer"></div>
 
 <!-- الصفحات -->
-<div class="section" id="page1">
-<h1>Welcome Anfalos 💫</h1>
-<p>Something special I prepared… just for you 😌</p>
-<button onclick="nextPage(2)">Next</button>
-</div>
-
-<div class="section" id="page2">
-<h1>Countdown to Valentine’s Day ⏳</h1>
-<p id="countdown"></p>
-<button onclick="nextPage(3)">Next ❤️</button>
-</div>
-
-<div class="section" id="page3">
-<h1>First Impression ✨</h1>
-<p>Her smile that feels honest and calming.</p>
-<button onclick="nextPage(4)">Next</button>
-</div>
-
-<div class="section" id="page4">
-<h1>Why You? 💎</h1>
-<p>
-Naturally kind<br>
-Quietly strong<br>
-Effortlessly charming<br>
-Soft but resilient
-</p>
-<button onclick="nextPage(5)">Next</button>
-</div>
-
-<div class="section" id="page5">
-<h1>Since we met 💖</h1>
-<p id="sinceCounter"></p>
-<button onclick="nextPage(6)">Next</button>
-</div>
-
-<div class="section" id="page6">
-<h1>Love Counter ❤️</h1>
-<p id="loveCounter"></p>
-<button onclick="nextPage(7)">The Final Touch</button>
-</div>
-
-<div class="section" id="page7">
-<h1 class="glow" style="font-size:45px;">Anfalos 💫</h1>
-<p id="finalMessage"></p>
-<button onclick="moreHearts()">Let Time Answer</button>
-<br>
-<button onclick="location.reload()">Restart</button>
-</div>
-
 <script>
+const questions = [
+{q:"1️⃣ لما تكون في وقت فراغ، شنو تحب تديري أكثر؟", opts:["A. قراءة كتاب هادئ","B. الخروج مع صحابك وحفلة","C. التفرج في تلفاز بلا تفكير"], ans:0},
+{q:"2️⃣ كيف تتصرفي إذا وقع خلاف صغير مع صديق مقرب؟", opts:["A. تهدري وتحاولي تفهم السبب","B. تعملي بلوك وتبعدي","C. تضحكي وتتجاهلي الموقف بدون كلام"], ans:0},
+{q:"3️⃣ كي تحبي تشاركي أسرار، شكون تختاري؟", opts:["A. شخص تثقي فيه 100%","B. أي شخص قريب ليك","C. لا أحد"], ans:0},
+{q:"4️⃣ قدّاش تعطي قيمة للراحة النفسية في الصداقة؟", opts:["A. أهم شيء في العلاقة","B. نص القيمة","C. مش مهم"], ans:0},
+{q:"5️⃣ شنو شعورك لو شفت شخص محبوب ناجح؟", opts:["A. تفرحي وتهني نفسك","B. تغار بلا سبب","C. مش تهتمي"], ans:0},
+{q:"6️⃣ في أي مكان تحبي تكوني أكثر راحة؟", opts:["A. مكان هادئ بعيد عن الضجة","B. مكان مليان صحاب وضحك","C. مكان مجهول ومغلق"], ans:0},
+{q:"7️⃣ شنو رد فعلك لو حد طلب منك مساعدته فجأة؟", opts:["A. تساعديه فوراً","B. تردي بكلمة بسيطة وتروحي","C. تتجاهلي"], ans:0},
+{q:"8️⃣ لما تكوني مضغوطة، شنو تعملي؟", opts:["A. تهدئي وتفكري قبل أي خطوة","B. تخرجي وتصرخي","C. تعملي حاجة بدون تفكير"], ans:0},
+{q:"9️⃣ كي تتعاملي مع شخص مميز، شنو تحبي يكون بينكم؟", opts:["A. توازن بين احترامه ليك واهتمامه","B. يكون متوفر 24/24","C. يضغط عليكي باش تجاوبي"], ans:0},
+{q:"10️⃣ لما تكوني مع صحابك، شنو أكثر حاجة تهمك؟", opts:["A. ضحك وراحة","B. إثارة الغيرة والمنافسة","C. مظهر قوي فقط"], ans:0},
+{q:"11️⃣ كي يشوفك الناس لأول مرة، شنو يلاحظو؟", opts:["A. طبيعتك الهادئة والجذابة","B. شخص صاخب ودوماً متحرك","C. غامضة بدون أي تعابير"], ans:0},
+{q:"12️⃣ شنو شعورك لو زاد حد اهتمامه بيك فجأة؟", opts:["A. تهتمي وتشوفي نواياه","B. تزعلي وتشوفيه ضغط","C. مش تعطي أهمية"], ans:0},
+{q:"13️⃣ في الاختبارات أو التحديات، كيف تتصرفي؟", opts:["A. تركزي وتعملي مجهودك","B. تقلقي وتستسلمي بسرعة","C. تضحكي وتاخذيها ببساطة"], ans:0},
+{q:"14️⃣ شنو شعورك إذا حد حاول يقرب منك ببطء؟", opts:["A. تقبليه تدريجياً وتختبريه","B. تهربي فوراً","C. تجربي تعملي لعب"], ans:0},
+{q:"15️⃣ شنو أكثر حاجة تحبيها في الصديق الحقيقي؟", opts:["A. ثقة وأمان نفسي","B. مظهر وقوة فقط","C. تواجد بلا أي معنى"], ans:0}
+];
 
-/* كلمة السر */
-function checkPass(){
-let password=document.getElementById("pass").value;
-if(password==="Nov2211"){
-document.getElementById("login").classList.remove("active");
-document.getElementById("page1").classList.add("active");
-}else{
-document.getElementById("error").innerHTML="Wrong code 😅";
-}
-}
+let currentPage = 1;
 
-/* تنقل بين الصفحات */
-function nextPage(page){
-document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-document.getElementById('page'+page).classList.add('active');
-if(page===7){typeEffect();}
-}
+function createPages(){
+  questions.forEach((q,i)=>{
+    let div=document.createElement("div");
+    div.className="section";
+    div.id="page"+(i+8);
+    let h=document.createElement("h2"); h.innerText=q.q; div.appendChild(h);
+    q.opts.forEach((opt,j)=>{
+      let btn=document.createElement("button");
+      btn.innerText=opt; btn.onclick=()=>handleAnswer(i,j); div.appendChild(btn);
+    });
+    let msg=document.createElement("p"); msg.className="message"; div.appendChild(msg);
+    let next=document.createElement("button"); next.innerText="Next"; next.className="next-btn";
+    next.onclick=()=>nextPage(i+9); div.appendChild(next);
+    document.body.appendChild(div);
+  });
 
-/* عد تنازلي */
-let valentine=new Date("Feb 14, 2026 00:00:00").getTime();
-setInterval(function(){
-let now=new Date().getTime();
-let distance=valentine-now;
-let days=Math.floor(distance/(1000*60*60*24));
-let hours=Math.floor((distance%(1000*60*60*24))/(1000*60*60));
-document.getElementById("countdown").innerHTML=
-days+" days & "+hours+" hours ❤️";
-},1000);
-
-/* عداد من يوم التعارف */
-let startDate=new Date("Oct 01, 2025 00:00:00").getTime();
-setInterval(function(){
-let now=new Date().getTime();
-let diff=now-startDate;
-let days=Math.floor(diff/(1000*60*60*24));
-document.getElementById("sinceCounter").innerHTML=
-"Since we met: "+days+" days 💫";
-},1000);
-
-/* عداد حب */
-let seconds=0;
-setInterval(function(){
-seconds++;
-document.getElementById("loveCounter").innerHTML=
-"Feeling this way for "+seconds+" seconds ❤️";
-},1000);
-
-/* كتابة حرف حرف */
-let text="Some people enter your life gently… and somehow change the atmosphere of everything.";
-let i=0;
-function typeEffect(){
-if(i<text.length){
-document.getElementById("finalMessage").innerHTML+=text.charAt(i);
-i++;
-setTimeout(typeEffect,50);
-}
+  // الصفحة الأخيرة
+  let finalDiv=document.createElement("div");
+  finalDiv.className="section"; finalDiv.id="page22";
+  let hFinal=document.createElement("h1"); hFinal.innerText="Some people enter your life gently…";
+  let pFinal=document.createElement("p"); pFinal.innerText="…and somehow change the atmosphere of everything. 💫";
+  finalDiv.appendChild(hFinal); finalDiv.appendChild(pFinal);
+  let btnFinal=document.createElement("button"); btnFinal.innerText="Let Time Answer";
+  btnFinal.onclick=()=>alert("💖 The final surprise awaits…"); finalDiv.appendChild(btnFinal);
+  document.body.appendChild(finalDiv);
 }
 
-/* نجوم */
-for(let s=0;s<80;s++){
-let star=document.createElement("div");
-star.className="star";
-star.style.left=Math.random()*100+"vw";
-star.style.top=Math.random()*100+"vh";
-star.style.animationDuration=(Math.random()*3+1)+"s";
-document.body.appendChild(star);
+function handleAnswer(qIndex,optIndex){
+  let div=document.getElementById("page"+(qIndex+8));
+  let msg=div.querySelector(".message");
+  if(optIndex===questions[qIndex].ans){msg.innerText="🎉 Correct! Surprise!"; msg.classList.add("show"); spawnHearts(); playMusic();}
+  else{msg.innerText="❌ خطأ! حاول مرة أخرى."; msg.classList.add("show");}
+  div.querySelector(".next-btn").style.display="inline-block";
 }
 
-/* قلوب تمطر */
-setInterval(function(){
-let heart=document.createElement("div");
-heart.className="heart";
-heart.innerHTML="❤️";
-heart.style.left=Math.random()*100+"vw";
-heart.style.animationDuration=(Math.random()*3+2)+"s";
-document.body.appendChild(heart);
-setTimeout(()=>{heart.remove();},5000);
-},400);
+function nextPage(id){if(id>22)id=22; document.querySelectorAll(".section").forEach(s=>s.classList.remove("active")); document.getElementById("page"+id).classList.add("active");}
 
-function moreHearts(){
-for(let i=0;i<20;i++){
-let heart=document.createElement("div");
-heart.className="heart";
-heart.innerHTML="❤️";
-heart.style.left=Math.random()*100+"vw";
-heart.style.animationDuration="3s";
-document.body.appendChild(heart);
-setTimeout(()=>{heart.remove();},5000);
-}
-}
+function toggleTheme(){document.body.classList.toggle("dark"); document.body.classList.toggle("light");}
 
+function spawnHearts(){let container=document.getElementById("heartsContainer"); for(let i=0;i<10;i++){let heart=document.createElement("div"); heart.className="heart"; heart.style.left=Math.random()*100+"%"; heart.style.fontSize=(12+Math.random()*20)+"px"; heart.innerText="❤️"; container.appendChild(heart); setTimeout(()=>heart.remove(),4000);}}
+
+function playMusic(){let music=document.getElementById("bgMusic"); if(music.paused){music.play();}}
+
+function toggleMusic(){let music=document.getElementById("bgMusic"); if(music.paused){music.play(); document.getElementById("musicControl").innerText="Pause Music";}else{music.pause(); document.getElementById("musicControl").innerText="Play Music";}}
+
+createPages();
 </script>
 
 </body>
